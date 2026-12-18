@@ -1,0 +1,38 @@
+# ============================================================
+# General Settings
+# ============================================================
+
+line-length = 88
+target-version = "py310"
+
+
+# ============================================================
+# Lint Rules
+# ============================================================
+
+[lint]
+
+select = [
+    "E4",      # Import errors
+    "E7",      # Statement errors
+    "E9",      # Runtime-related errors
+    "F",       # Pyflakes
+    "I",       # Import sorting
+    "N",       # Naming conventions
+    "RUF022",  # Sort __all__
+
+    "D100",    # Missing docstring in public module
+    "D101",    # Missing docstring in public class
+    "D102",    # Missing docstring in public method
+    "D103",    # Missing docstring in public function
+    "D104",    # Missing docstring in public package
+]
+
+
+# ============================================================
+# File-specific Rules
+# ============================================================
+
+[lint.per-file-ignores]
+
+"**/tests/**" = ["D"]
