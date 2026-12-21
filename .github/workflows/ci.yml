@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -47,6 +49,15 @@ jobs:
         working-directory: projects/calculator
         run: |
           python -m pytest tests/ -v \
-            --cov=calculator \
+            --cov=src/calculator \
             --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
             --cov-fail-under=80
+
+      - name: Check incremental test coverage
+        if: github.event_name == 'pull_request'
+        working-directory: projects/calculator
+        run: |
+          diff-cover coverage.xml \
+            --compare-branch=origin/main \
+            --fail-under=92
