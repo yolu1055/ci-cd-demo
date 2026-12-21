@@ -1,0 +1,25 @@
+repos:
+  - repo: local
+    hooks:
+
+      # Check code quality and apply safe fixes
+      - id: ruff-check
+        name: Ruff check
+        entry: python -m ruff check --fix
+        language: system
+        types: [python]
+
+      # Automatically format Python code
+      - id: ruff-format
+        name: Ruff format
+        entry: python -m ruff format
+        language: system
+        types: [python]
+
+      # Check naming conventions and docstrings
+      - id: pylint-calculator
+        name: Calculator Pylint
+        entry: python -m pylint --rcfile=.pylintrc
+        language: system
+        files: ^projects/calculator/(src/calculator|tests)/
+        types: [python]
