@@ -1,29 +1,72 @@
-"""Implement arithmetic operations on pairs of numbers."""
+"""Implement basic arithmetic operations."""
 
 
-def add(a: float, b: float) -> float:
-    """Return the sum of two numbers."""
-    return a + b
+def add(num1: float, num2: float) -> float:
+    """Add two numbers.
+
+    Args:
+        num1: The first addend.
+        num2: The second addend.
+
+    Returns:
+        The sum of the two numbers.
+    """
+    return num1 + num2
 
 
-def subtract(a: float, b: float) -> float:
-    """Return the difference of two numbers."""
-    return a - b
+def subtract(num1: float, num2: float) -> float:
+    """Subtract num2 from num1.
+
+    Args:
+        num1: The number to subtract from.
+        num2: The amount to subtract.
+
+    Returns:
+        The difference num1 - num2.
+    """
+    return num1 - num2
 
 
-def multiply(a: float, b: float) -> float:
-    """Return the product of two numbers."""
-    return a * b
+def multiply(num1: float, num2: float) -> float:
+    """Multiply two numbers.
+
+    Args:
+        num1: The first factor.
+        num2: The second factor.
+
+    Returns:
+        The product of the two numbers.
+    """
+    return num1 * num2
 
 
-def divide(a: float, b: float) -> float:
-    """Return the quotient of two numbers."""
-    if b == 0:
+def divide(num1: float, num2: float) -> float:
+    """Divide num1 by num2.
+
+    Args:
+        num1: The dividend.
+        num2: The divisor.
+
+    Returns:
+        The quotient of num1 divided by num2.
+
+    Raises:
+        ValueError: If num2 is zero.
+
+    """
+    if num2 == 0:
         raise ValueError("Cannot divide by zero")
 
-    return a / b
+    return num1 / num2
 
 
-def square(a: float) -> float:
-    """Return the square of a number."""
-    return a * a
+def square(num1: float) -> float:
+    """Square a number.
+
+    Args:
+        num1: The number to square.
+
+    Returns:
+        The square of num1.
+    """
+    return num1 * num1

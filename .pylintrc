@@ -1,0 +1,62 @@
+# ============================================================
+# General Settings
+# ============================================================
+
+[MAIN]
+
+load-plugins=pylint.extensions.docparams
+
+
+# ============================================================
+# Message Control
+# ============================================================
+
+[MESSAGES CONTROL]
+
+# Disable all checks by default.
+disable=all
+
+# Enable selected checks.
+enable=invalid-name,
+       missing-any-param-doc,
+       missing-param-doc,
+       missing-return-doc,
+       missing-raises-doc
+
+
+# ============================================================
+# Naming Conventions
+# ============================================================
+
+[BASIC]
+
+# Disable all naming exceptions.
+good-names=
+
+# Function arguments must contain at least 3 characters.
+argument-rgx=^[a-z][a-z0-9_]{2,}$
+
+# Local variables must contain at least 3 characters.
+variable-rgx=^[a-z][a-z0-9_]{2,}$
+
+# Comprehension variables must contain at least 3 characters.
+inlinevar-rgx=^[a-z][a-z0-9_]{2,}$
+
+
+# ============================================================
+# Docstring Requirements
+# ============================================================
+
+[PARAMETER_DOCUMENTATION]
+
+# Use Google-style docstrings by default.
+default-docstring-type=google
+
+# Require parameter documentation.
+accept-no-param-doc=no
+
+# Require return value documentation.
+accept-no-return-doc=no
+
+# Require exception documentation.
+accept-no-raise-doc=no

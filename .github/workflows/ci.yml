@@ -45,6 +45,13 @@ jobs:
         run: |
           ruff format --check .
 
+      - name: Check naming conventions and docstrings
+        run: |
+          python -m pylint \
+            --rcfile=.pylintrc \
+            projects/calculator/src/calculator \
+            projects/calculator/tests
+
       - name: Run unit tests and check coverage
         working-directory: projects/calculator
         run: |

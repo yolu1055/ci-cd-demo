@@ -19,6 +19,7 @@ select = [
     "F",       # Pyflakes
     "I",       # Import sorting
     "N",       # Naming conventions
+    "ANN",     # Type annotations
     "RUF022",  # Sort __all__
 
     "D100",    # Missing docstring in public module
