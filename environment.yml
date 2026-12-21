@@ -1,4 +1,4 @@
-name: demo-calculator
+name: ci-cd-demo
 
 channels:
   - conda-forge
