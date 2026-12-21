@@ -49,7 +49,7 @@ def divide(num1: float, num2: float) -> float:
 
     Returns:
         The quotient of num1 divided by num2.
-        
+
     Raises:
         ValueError: If num2 is zero.
 
