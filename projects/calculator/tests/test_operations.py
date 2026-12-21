@@ -1,4 +1,4 @@
-from calculator import add, divide, multiply, subtract
+from calculator import add, divide, multiply, square, subtract
 
 
 def test_add():
@@ -15,3 +15,9 @@ def test_multiply():
 
 def test_divide():
     assert divide(10, 2) == 5
+
+
+def test_square():
+    assert square(3) == 9
+    assert square(-3) == 9
+    assert square(0) == 0
