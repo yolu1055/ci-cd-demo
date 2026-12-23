@@ -2,4 +2,4 @@
 
 from .operations import add, divide, multiply, square, subtract
 
-__all__ = ["add", "divide", "multiply", "square", "subtract"]
+__all__ = ["add", "divide", "exp", "multiply", "square", "subtract"]

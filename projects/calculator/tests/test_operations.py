@@ -1,4 +1,4 @@
-from calculator import add, divide, multiply, square, subtract
+from calculator import add, divide, exp, multiply, square, subtract
 
 
 def test_add() -> None:
@@ -21,3 +21,9 @@ def test_square() -> None:
     assert square(3) == 9
     assert square(-3) == 9
     assert square(0) == 0
+
+
+def test_exp() -> None:
+    assert exp(2, 3) == 8
+    assert exp(5, 0) == 1
+    assert exp(0, 0) == 1
