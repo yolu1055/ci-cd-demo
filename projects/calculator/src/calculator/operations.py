@@ -70,3 +70,16 @@ def square(num1: float) -> float:
         The square of num1.
     """
     return num1 * num1
+
+
+def exp(num1: float, num2: float) -> float:
+    """Raise num1 to the power of num2.
+
+    Args:
+        num1: The base.
+        num2: The exponent.
+
+    Returns:
+        The result of raising num1 to the power of num2.
+    """
+    return num1**num2
