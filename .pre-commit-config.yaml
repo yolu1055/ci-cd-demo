@@ -23,3 +23,11 @@ repos:
         language: system
         files: ^projects/calculator/(src/calculator|tests)/
         types: [python]
+
+      # Check CartPole JEPA naming conventions and docstrings
+      - id: pylint-cartpole-jepa
+        name: CartPole JEPA Pylint
+        entry: python -m pylint --rcfile=.pylintrc
+        language: system
+        files: ^projects/cartpole_jepa/(src/cartpole_jepa|tests)/
+        types: [python]
