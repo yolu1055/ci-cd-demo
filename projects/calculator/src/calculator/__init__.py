@@ -1,5 +1,5 @@
-"""Expose addition, subtraction, multiplication, and division through the calculator package."""
+"""Provide basic arithmetic and mathematical operations."""
 
-from .operations import add, divide, multiply, square, subtract
+from .operations import add, divide, multiply, power, square, subtract
 
-__all__ = ["add", "divide", "multiply", "square", "subtract"]
+__all__ = ["add", "divide", "multiply", "power", "square", "subtract"]

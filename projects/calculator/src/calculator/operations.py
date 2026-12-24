@@ -1,5 +1,7 @@
 """Implement basic arithmetic operations."""
 
+import math
+
 
 def add(num1: float, num2: float) -> float:
     """Add two numbers.
@@ -70,3 +72,21 @@ def square(num1: float) -> float:
         The square of num1.
     """
     return num1 * num1
+
+
+def power(base: float, exponent: float) -> float:
+    """Raise a real base to a real exponent using math.pow.
+
+    Args:
+        base: The number to raise to a power.
+        exponent: The power to apply to the base.
+
+    Returns:
+        The result as a float, including 1.0 for zero to the zeroth power.
+
+    Raises:
+        ValueError: If zero has a negative finite exponent or a negative
+            finite base has a finite non-integer exponent.
+        OverflowError: If the result exceeds the floating-point range.
+    """
+    return math.pow(base, exponent)
