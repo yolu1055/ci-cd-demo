@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import dataclass
+from typing import Optional
 
 import torch
 
@@ -13,17 +14,35 @@ from cartpole_jepa.visualization import plot_loss
 
 @dataclass
 class Config:
+    """Configure CartPole JEPA experiments.
+
+    Attributes:
+        samples: Number of training sequences.
+        epochs: Number of training epochs.
+        seed: Random seed for model initialization and data collection.
+        debug: Whether to run a small training experiment.
+    """
+
     samples: int = 512
     epochs: int = 3
     seed: int = 42
     debug: bool = False
 
 
-def main(config=None):
+def main(config: Optional[Config] = None) -> None:
+    """Run the CartPole JEPA training and evaluation workflow.
+
+    Args:
+        config: Experiment configuration. If omitted, parse command-line
+            arguments to determine whether to enable debug mode.
+    """
     if config is None:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("--debug", action="store_true",
-                            help="Train on 16 samples for one epoch and skip planning and files.")
+        parser.add_argument(
+            "--debug",
+            action="store_true",
+            help="Train on 16 samples for one epoch and skip planning and files.",
+        )
         config = Config(debug=parser.parse_args().debug)
 
     torch.set_num_threads(1)

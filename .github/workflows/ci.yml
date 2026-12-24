@@ -67,3 +67,67 @@ jobs:
           diff-cover coverage.xml \
             --compare-branch=origin/main \
             --fail-under=92
+
+  cartpole-jepa:
+    name: CartPole JEPA CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      SDL_VIDEODRIVER: dummy
+      MPLBACKEND: Agg
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            projects/cartpole_jepa/pyproject.toml
+
+      - name: Install development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Install CPU-only PyTorch
+        run: |
+          python -m pip install torch \
+            --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install CartPole JEPA
+        run: |
+          python -m pip install -e "./projects/cartpole_jepa[dev]"
+          python -m pip check
+
+      - name: Check naming conventions and docstrings
+        run: |
+          python -m pylint \
+            --rcfile=.pylintrc \
+            projects/cartpole_jepa/src/cartpole_jepa \
+            projects/cartpole_jepa/tests
+
+      - name: Run unit tests and check coverage
+        working-directory: projects/cartpole_jepa
+        run: |
+          python -m pytest tests/ -v \
+            --cov=src/cartpole_jepa \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            --cov-fail-under=80
+
+      - name: Check incremental test coverage
+        if: github.event_name == 'pull_request'
+        working-directory: projects/cartpole_jepa
+        run: |
+          diff-cover coverage.xml \
+            --compare-branch=origin/main \
+            --fail-under=92

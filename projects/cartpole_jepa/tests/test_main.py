@@ -1,15 +1,16 @@
 import runpy
 import sys
+from collections.abc import Iterator
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 import torch
-
 from cartpole_jepa import main as app
 
 
 @pytest.fixture(autouse=True)
-def restore_torch_state():
+def restore_torch_state() -> Iterator[None]:
     threads = torch.get_num_threads()
     try:
         with torch.random.fork_rng(devices=[]):
@@ -18,7 +19,11 @@ def restore_torch_state():
         torch.set_num_threads(threads)
 
 
-def test_debug_cli(monkeypatch, tmp_path, capsys):
+def test_debug_cli(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["cartpole-jepa", "--debug"])
     runpy.run_path(app.__file__, run_name="__main__")
@@ -28,7 +33,10 @@ def test_debug_cli(monkeypatch, tmp_path, capsys):
     assert not list(tmp_path.iterdir())
 
 
-def test_normal_run(monkeypatch, tmp_path):
+def test_normal_run(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     monkeypatch.chdir(tmp_path)
     planner = Mock()
     monkeypatch.setattr(app, "planning", planner)

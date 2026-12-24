@@ -1,38 +1,74 @@
+"""Define visual encoders and action-conditioned JEPA predictors."""
+
 from contextlib import closing
 from itertools import product
 
+import gymnasium as gym
 import numpy as np
 import torch
 from torch import nn
-import torch.nn.functional as F
+from torch.nn import functional
 
 from .environment import image, make_env
-from .model import HS
+from .model import HS, JEPA
 
 
 class SIGReg(nn.Module):
+    """Regularize latent features using random projections."""
+
     # Random projections and empirical characteristic function matching.
-    def __init__(self, knots=17, num_proj=128):
+    def __init__(
+        self,
+        knots: int = 17,
+        num_proj: int = 128,
+    ) -> None:
         super().__init__()
         self.num_proj = num_proj
-        t = torch.linspace(0, 3, knots)
-        dt = 3 / (knots - 1)
-        w = torch.full_like(t, 2 * dt)
-        w[[0, -1]] = dt
-        phi = torch.exp(-t.square() / 2)
-        self.register_buffer('t', t)
-        self.register_buffer('phi', phi)
-        self.register_buffer('weights', w * phi)
+        grid_points = torch.linspace(0, 3, knots)
+        step_size = 3 / (knots - 1)
+        weights = torch.full_like(grid_points, 2 * step_size)
+        weights[[0, -1]] = step_size
+        phi = torch.exp(-grid_points.square() / 2)
+        self.register_buffer("t", grid_points)
+        self.register_buffer("phi", phi)
+        self.register_buffer("weights", weights * phi)
 
-    def forward(self, z):
+    def forward(self, embeddings: torch.Tensor) -> torch.Tensor:
+        """Compute the regularization loss for latent features.
+
+        Args:
+            embeddings: Latent features of shape (time_steps, batch_size, embed_dim).
+
+        Returns:
+            A scalar regularization loss.
+        """
         # z: [T, B, D]; estimate the distribution across the batch.
-        a = F.normalize(torch.randn(z.size(-1), self.num_proj, device=z.device), dim=0)
-        x = (z @ a).unsqueeze(-1) * self.t
-        err = (x.cos().mean(1) - self.phi).square() + x.sin().mean(1).square()
-        return (err @ self.weights).mean() * z.size(1)
+        projections = functional.normalize(
+            torch.randn(embeddings.size(-1), self.num_proj, device=embeddings.device),
+            dim=0,
+        )
+        projected_features = (embeddings @ projections).unsqueeze(-1) * self.t
+        err = (
+            projected_features.cos().mean(1) - self.phi
+        ).square() + projected_features.sin().mean(1).square()
+        return (err @ self.weights).mean() * embeddings.size(1)
 
 
-def train(model, data, epochs):
+def train(
+    model: JEPA,
+    data: tuple[torch.Tensor, torch.Tensor],
+    epochs: int,
+) -> list[float]:
+    """Train the JEPA model on collected CartPole sequences.
+
+    Args:
+        model: JEPA model to train.
+        data: Image sequences and corresponding actions.
+        epochs: Number of training epochs.
+
+    Returns:
+        Mean training loss for each epoch.
+    """
     opt = torch.optim.Adam(model.parameters(), lr=0.001)
     reg = SIGReg()
     history = []
@@ -42,32 +78,52 @@ def train(model, data, epochs):
         for idx in torch.randperm(len(data[0])).split(16):
             if len(idx) < 2:
                 continue
-            info = model.encode({'pixels': data[0][idx], 'action': data[1][idx]})
-            z = info['emb']
-            pred = model.predict(z[:, :-1], info['act_emb'])
-            pred_loss = F.mse_loss(pred, z[:, 1:])
-            sigreg_loss = reg(z.transpose(0, 1))
-            loss = pred_loss + .09 * sigreg_loss
+            info = model.encode({"pixels": data[0][idx], "action": data[1][idx]})
+            embeddings = info["emb"]
+            pred = model.predict(embeddings[:, :-1], info["act_emb"])
+            pred_loss = functional.mse_loss(pred, embeddings[:, 1:])
+            sigreg_loss = reg(embeddings.transpose(0, 1))
+            loss = pred_loss + 0.09 * sigreg_loss
             opt.zero_grad()
             loss.backward()
             opt.step()
             losses.append(loss.item())
         history.append(float(np.mean(losses)))
-        print(f'Epoch {epoch+1}: Loss={history[-1]:.6f}')
+        print(f"Epoch {epoch + 1}: Loss={history[-1]:.6f}")
     return history
 
+
 @torch.no_grad()
-def test_prediction(model, data):
+def test_prediction(
+    model: JEPA,
+    data: tuple[torch.Tensor, torch.Tensor],
+) -> None:
+    """Evaluate and print the mean squared prediction error.
+
+    Args:
+        model: JEPA model to evaluate.
+        data: Image sequences and corresponding actions.
+    """
     model.eval()
-    info = model.encode({'pixels': data[0], 'action': data[1]})
-    pred = model.predict(info['emb'][:, :-1], info['act_emb'])
-    print('Test MSE:', F.mse_loss(pred, info['emb'][:, 1:]).item())
-
+    info = model.encode({"pixels": data[0], "action": data[1]})
+    pred = model.predict(info["emb"][:, :-1], info["act_emb"])
+    print("Test MSE:", functional.mse_loss(pred, info["emb"][:, 1:]).item())
 
 
 @torch.no_grad()
-def planning(model, horizon=5):
-    """Choose the first action of the lowest-cost sequence at each step."""
+def planning(
+    model: JEPA,
+    horizon: int = 5,
+) -> float:
+    """Plan actions by minimizing the predicted distance to a goal.
+
+    Args:
+        model: Trained JEPA model.
+        horizon: Number of future actions in each candidate sequence.
+
+    Returns:
+        Total reward accumulated during the planning episode.
+    """
     model.eval()
     with closing(make_env()) as env:
         env.reset(seed=123)
@@ -78,17 +134,39 @@ def planning(model, horizon=5):
         return _rollout(model, env, goal, horizon)
 
 
-def _rollout(model, env, goal, horizon):
+def _rollout(
+    model: JEPA,
+    env: gym.Env,
+    goal: torch.Tensor,
+    horizon: int,
+) -> float:
+    """Execute a planning episode using candidate action sequences.
+
+    Args:
+        model: Trained JEPA model for predicting future embeddings.
+        env: CartPole environment used for evaluation.
+        goal: Target visual embedding for planning.
+        horizon: Number of future actions in each candidate sequence.
+
+    Returns:
+        Total reward accumulated during the episode.
+    """
+
     frames, actions = [image(env)], []
     candidates = torch.tensor(list(product([0, 1], repeat=horizon)), dtype=torch.long)
     reward_sum = 0
-    for _ in range(500):
+    for step_index in range(500):
         if len(frames) < HS:
             action = int(env.action_space.sample())
         else:
-            cost = model.get_cost(torch.stack(frames[-HS:])[None], torch.tensor(actions[-HS+1:], dtype=torch.long), candidates, goal)
+            cost = model.get_cost(
+                torch.stack(frames[-HS:])[None],
+                torch.tensor(actions[-HS + 1 :], dtype=torch.long),
+                candidates,
+                goal,
+            )
             action = int(candidates[cost.argmin(), 0])
-        _, reward, terminated, truncated, _ = env.step(action)
+        reward, terminated, truncated = env.step(action)[1:4]
         reward_sum += reward
         frames.append(image(env))
         actions.append(action)
